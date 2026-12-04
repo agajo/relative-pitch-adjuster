@@ -1,9 +1,32 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Relative Pitch Adjuster</title>
+  <title>Relative Pitch Adjuster – Free Ear Training: Tune Notes by Ear, Scored in Cents</title>
+  <meta name="description" content="Free relative pitch trainer. Hear a reference Do, tune three notes by ear with a wheel, and see how many cents you are off. Train intonation, not guessing.">
+  <link rel="canonical" href="https://agajo.github.io/relative-pitch-adjuster/">
+  <meta name="theme-color" content="#111827">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Relative Pitch Adjuster">
+  <meta property="og:title" content="Relative Pitch Adjuster – Tune notes by ear, scored in cents">
+  <meta property="og:description" content="Don't just name intervals. Tune them. Hear a reference Do, match three notes by ear, and see your error in cents.">
+  <meta property="og:url" content="https://agajo.github.io/relative-pitch-adjuster/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Relative Pitch Adjuster",
+    "url": "https://agajo.github.io/relative-pitch-adjuster/",
+    "description": "Online ear training app: tune three notes by ear against a reference Do and get scored in cents.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (web browser)",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -39,6 +62,7 @@
   <header class="bg-gray-800 shadow-lg">
     <div class="container mx-auto px-4 py-3">
       <h1 class="text-xl font-bold text-cyan-400">Relative Pitch Adjuster</h1>
+      <p class="text-sm text-gray-400">Ear training where you tune the notes yourself, scored in cents.</p>
     </div>
     <div class="result-banner-wrapper">
       <div id="result-banner" class="result-banner hidden" role="status" aria-live="polite"></div>
@@ -131,6 +155,22 @@
       </p>
     </section>
 
+    <!-- About (static, crawlable text) -->
+    <section id="about" class="mt-10 bg-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-3">
+      <h2 class="text-lg font-semibold text-gray-200">Tune it, don't just name it</h2>
+      <p>Most ear training apps play an interval and ask you to pick its name. Relative Pitch Adjuster works the other way around: you hear a reference Do, then turn a wheel to tune three notes until they sound right. The app shows how many cents each note is off, so you train the precise pitch sense that singing and playing in tune depend on.</p>
+      <h3 class="font-semibold text-gray-200">Who it helps</h3>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Singers and choir members who want to hold intervals in tune.</li>
+        <li>Violin, viola, cello, and other fretless players working on intonation.</li>
+        <li>Music students learning movable Do solfège and relative pitch.</li>
+      </ul>
+      <h3 class="font-semibold text-gray-200">FAQ</h3>
+      <p><strong>Is it free?</strong> Yes. It runs in your browser with no sign-up and no install.</p>
+      <p><strong>What is a cent?</strong> One hundredth of a semitone. Easy mode accepts ±50 cents; Very Hard asks for ±5 cents.</p>
+      <p><strong>Do I need perfect pitch?</strong> No. Every question uses a new reference Do, so you train relative pitch, not absolute pitch.</p>
+    </section>
+
     <!-- How to Play -->
     <section id="how-to-play" class="mt-10 bg-gray-800 rounded-lg p-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
@@ -152,7 +192,14 @@
           </select>
         </div>
       </div>
-      <div id="howto-content" class="howto-content text-sm text-gray-300"></div>
+      <div id="howto-content" class="howto-content text-sm text-gray-300">
+        <ul>
+          <li>Purpose: train your relative pitch.</li>
+          <li>The reference Do is set independently of concert C and is re-chosen each question.</li>
+          <li>Of the two rows of note buttons, the top row is the correct answer and the bottom row is your answer.</li>
+          <li>Using the Do at the far right as the reference, match the pitch of the other three notes.</li>
+        </ul>
+      </div>
       <div class="mt-6 rounded-lg border border-gray-700 bg-gray-900/40 p-4">
         <h3 class="text-sm font-semibold tracking-wide text-gray-200">Solfège syllables and cents from Do</h3>
         <div class="mt-3 overflow-x-auto">
