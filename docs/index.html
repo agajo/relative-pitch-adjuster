@@ -3,22 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // Moved to Vercel: send visitors of the old GitHub Pages URL to the new home.
+    if (location.hostname === 'agajo.github.io') {
+      location.replace('https://relative-pitch-adjuster.vercel.app/' + location.search + location.hash);
+    }
+  </script>
   <title>Intonation Trainer for String Players &amp; Singers – Relative Pitch Adjuster</title>
   <meta name="description" content="Free intonation ear training for violin, cello and choir. Hear a reference Do, tune three notes by ear, and see how many cents sharp or flat you are.">
-  <link rel="canonical" href="https://agajo.github.io/relative-pitch-adjuster/">
+  <link rel="canonical" href="https://relative-pitch-adjuster.vercel.app/">
   <meta name="theme-color" content="#111827">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Relative Pitch Adjuster">
   <meta property="og:title" content="Intonation trainer for string players and singers">
   <meta property="og:description" content="Don't just name intervals. Tune them. Hear a reference Do, match three notes by ear, and see your error in cents.">
-  <meta property="og:url" content="https://agajo.github.io/relative-pitch-adjuster/">
+  <meta property="og:url" content="https://relative-pitch-adjuster.vercel.app/">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Relative Pitch Adjuster",
-    "url": "https://agajo.github.io/relative-pitch-adjuster/",
+    "url": "https://relative-pitch-adjuster.vercel.app/",
     "description": "Free intonation ear training for string players and singers: tune three notes by ear against a reference Do and get scored in cents.",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Any (web browser)",
@@ -240,6 +246,12 @@
     </div>
   </footer>
   
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+
   <!-- JavaScript モジュール -->
   <script type="module" src="js/main.js"></script>
   

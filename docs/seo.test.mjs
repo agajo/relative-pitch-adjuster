@@ -24,3 +24,12 @@ test('crawlable intro text exists without JavaScript', () => {
   assert.match(html, /<section id="about"/);
   assert.match(html, /<div id="howto-content"[^>]*>\s*<ul>/);
 });
+
+test('old GitHub Pages URL redirects to the Vercel home', () => {
+  assert.match(html, /location\.hostname === 'agajo\.github\.io'/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/relative-pitch-adjuster\.vercel\.app\/">/);
+});
+
+test('Vercel Web Analytics script is loaded', () => {
+  assert.match(html, /src="\/_vercel\/insights\/script\.js"/);
+});
