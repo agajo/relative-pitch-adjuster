@@ -18,7 +18,7 @@ import {
  * Flutter の _generateRelativeIndexes() を移植
  * @returns {number[]} 3つの Relative インデックスの配列
  */
-function generateRelativeIndexes() {
+function generateRelativeIndexes(random = Math.random) {
   let isOK;
   let temp;
   
@@ -26,7 +26,7 @@ function generateRelativeIndexes() {
     isOK = true;
     // 3つのランダムな音符インデックスを生成
     temp = Array.from({ length: 3 }, () => 
-      Math.floor(Math.random() * Object.keys(Relative).length)
+      Math.floor(random() * Object.keys(Relative).length)
     );
     
     // 条件1: 最後の音符は Do4 から ±4 以内
@@ -53,8 +53,8 @@ function generateRelativeIndexes() {
     
     // 条件4: 難易度によるフィルタリング（簡単すぎる問題を除外）
     const maxDiff = Math.max(...temp.map(n => Math.abs(n - Relative.Do4)));
-    const random = Math.floor(Math.random() * 7);
-    if (maxDiff <= random) {
+    const cutoff = Math.floor(random() * 7);
+    if (maxDiff <= cutoff) {
       isOK = false;
     }
   } while (!isOK);
@@ -91,6 +91,9 @@ export class AppState {
     this._difficulty = Difficulty.EASY;
     this._threshold = Difficulty.EASY.threshold;
     
+    // 乱数（Daily Challenge では日付で固定した乱数を使う）
+    this._random = Math.random;
+
     // 履歴（localStorage と連携）
     this._lastDifferences = {};
     
@@ -140,6 +143,14 @@ export class AppState {
   }
 
   // ===== 状態操作メソッド =====
+
+  /**
+   * 問題生成に使う乱数を差し替える（null で Math.random に戻す）
+   * @param {Function|null} random
+   */
+  setRandom(random) {
+    this._random = random || Math.random;
+  }
 
   /**
    * 難易度を設定
@@ -226,7 +237,7 @@ export class AppState {
    * 次の問題へ進む
    * @param {Function} animateCallback - Wheel アニメーション用コールバック
    */
-  async goToNext(animateCallback = null) {
+  async goToNext(animateCallback = null, { forceNew = false } = {}) {
     // 初回挑戦で回答済みなら履歴を保存
     if (this._isFirstTry && this._didAnswer) {
       for (let i = 0; i < 3; i++) {
@@ -239,11 +250,11 @@ export class AppState {
     this._didAnswer = false;
     
     // 基準周波数をランダムに設定（440Hz ± 半音程度）
-    this._do4Frequency = 440 * Math.pow(2, (Math.random() * 11 - 9) / 12);
+    this._do4Frequency = 440 * Math.pow(2, (this._random() * 11 - 9) / 12);
 
     // クリアしていれば新しい問題を生成
-    if (this._isCleared) {
-      this._relativeIndexes = [...generateRelativeIndexes(), Relative.Do4];
+    if (this._isCleared || forceNew) {
+      this._relativeIndexes = [...generateRelativeIndexes(this._random), Relative.Do4];
       this._isFirstTry = true;
     } else {
       this._isFirstTry = false;

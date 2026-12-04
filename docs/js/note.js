@@ -82,7 +82,9 @@ export class QuestionNoteComponent {
       this._differenceEl.textContent = diffText;
       
       // 閾値を超えていたら赤、そうでなければ緑
-      if (Math.abs(diff) > state.threshold) {
+      if (Math.abs(diff) <= 5) {
+        this._differenceEl.className = 'difference-display text-green-400 is-perfect';
+      } else if (Math.abs(diff) > state.threshold) {
         this._differenceEl.className = 'difference-display text-red-400';
       } else {
         this._differenceEl.className = 'difference-display text-green-400';

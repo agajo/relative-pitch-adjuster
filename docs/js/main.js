@@ -7,6 +7,12 @@ import { getAppState } from './state.js';
 import { Relative, RelativeNames, Note, formatRelativeName } from './constants.js';
 import { getAudio, centToFrequency, getTimbrePresets, setTimbre, getCurrentTimbre } from './audio.js';
 import { NotesContainer } from './note.js';
+import {
+  DAILY_ROUNDS, DAILY_GOAL, SITE_URL,
+  localDateKey, dailyNumber, seededRandom, roundHeadline, gradeCents, rankForAverage, average,
+  buildShareText, recordAnswer, currentStreak, todayCount, loadProgress, saveProgress
+} from './progress.js';
+import { shareText, copyText, drawResultImage, shareImage, burstConfetti } from './share.js';
 
 // グローバルな状態インスタンス
 const appState = getAppState();
@@ -19,6 +25,16 @@ let notesContainer = null;
 
 // スタート済みかどうか
 let hasStarted = false;
+
+// 'daily' | 'practice'
+let mode = 'daily';
+// 練習モードの連続正解数
+let combo = 0;
+// 進捗（localStorage）
+let progress = loadProgress();
+// 今日の日付と Daily Challenge
+const todayKey = localDateKey();
+const daily = { dateKey: todayKey, number: dailyNumber(todayKey), rounds: [] };
 
 /**
  * DOM が読み込まれたら初期化
@@ -41,6 +57,9 @@ async function initializeApp() {
   if (notesEl) {
     notesContainer = new NotesContainer(notesEl);
   }
+
+  // Daily Challenge / 進捗の初期化
+  setupDailyAndProgress();
 
   // UI イベントの設定
   setupEventListeners();
@@ -81,17 +100,34 @@ async function startFirstQuestion() {
     });
   }
 
+  await goToNextQuestion({ forceNew: true });
+}
+
+/**
+ * 次の問題へ。Daily ではラウンドごとに日付で固定した乱数を使う
+ * @param {{forceNew?: boolean}} options
+ */
+async function goToNextQuestion({ forceNew = false } = {}) {
+  hideResultBanner();
+  if (mode === 'daily') {
+    appState.setRandom(seededRandom(`${daily.dateKey}#${daily.rounds.length}`));
+    forceNew = true;
+  } else {
+    appState.setRandom(null);
+  }
+
   // 次の問題へ（animateCallback付き）
   await appState.goToNext(async (targetIndices) => {
     if (notesContainer) {
       await notesContainer.animateWheels(targetIndices);
     }
-  });
+  }, { forceNew });
 
   // 問題の更新
   if (notesContainer) {
     notesContainer.updateQuestion();
   }
+  updateRoundDots();
 }
 
 /**
@@ -182,9 +218,10 @@ async function handleStartClick() {
 
   hasStarted = true;
 
-  if (btnStart) {
-    btnStart.classList.add('hidden');
-    btnStart.setAttribute('aria-hidden', 'true');
+  const overlay = document.getElementById('start-overlay');
+  if (overlay) {
+    overlay.classList.add('hidden');
+    overlay.setAttribute('aria-hidden', 'true');
   }
 
   updateUI();
@@ -210,23 +247,56 @@ async function handleOkNextClick() {
   }
 
   if (appState.didAnswer) {
-    hideResultBanner();
-    // 次の問題へ（animateCallback付き）
-    await appState.goToNext(async (targetIndices) => {
-      if (notesContainer) {
-        await notesContainer.animateWheels(targetIndices);
-      }
-    });
-    
-    // 問題の更新
-    if (notesContainer) {
-      notesContainer.updateQuestion();
+    if (mode === 'daily' && daily.rounds.length >= DAILY_ROUNDS) {
+      openResultDialog();
+      return;
     }
+    await goToNextQuestion();
   } else {
     // 回答を確定
+    const wasFirstTry = appState.isFirstTry;
     appState.answer();
-    showResultBanner(appState.isCleared);
+    handleAnswered(wasFirstTry);
   }
+}
+
+/**
+ * 回答確定後の演出・記録
+ * @param {boolean} wasFirstTry
+ */
+function handleAnswered(wasFirstTry) {
+  const errors = [0, 1, 2].map((i) => appState.oneDifference(i));
+  const headline = roundHeadline(errors);
+
+  progress = recordAnswer(progress, todayKey, headline.avg);
+  saveProgress(progress);
+
+  if (mode === 'daily') {
+    daily.rounds.push(errors);
+    progress.daily = { ...progress.daily, [daily.dateKey]: { number: daily.number, rounds: daily.rounds } };
+    saveProgress(progress);
+    showResultBanner(headline.grade.key !== 'off', `${headline.text} · avg ${Math.round(headline.avg)}¢`, headline.grade.key === 'perfect');
+    if (headline.grade.key === 'perfect') burstConfetti(0.7);
+    if (daily.rounds.length >= DAILY_ROUNDS) {
+      burstConfetti(1.3);
+      setTimeout(openResultDialog, 900);
+    }
+  } else {
+    const cleared = appState.isCleared;
+    if (cleared && wasFirstTry) combo += 1;
+    else if (!cleared) combo = 0;
+    const text = cleared
+      ? `${headline.text} · avg ${Math.round(headline.avg)}¢`
+      : `Not yet · worst note ${Math.round(Math.max(...errors.map(Math.abs)))}¢ off`;
+    showResultBanner(cleared, text, cleared && headline.grade.key === 'perfect');
+    if (cleared && (headline.grade.key === 'perfect' || combo % 5 === 0)) burstConfetti(0.8);
+  }
+
+  const goalJustMet = todayCount(progress, todayKey) === DAILY_GOAL;
+  if (goalJustMet) burstConfetti(1.2);
+  updateProgressUI(true);
+  updateRoundDots();
+  updateCombo();
 }
 
 /**
@@ -513,13 +583,16 @@ const howToPlayCopy = {
  * 結果バナーを表示
  * @param {boolean} isCleared
  */
-function showResultBanner(isCleared) {
+function showResultBanner(isCleared, text, isPerfect = false) {
   const banner = document.getElementById('result-banner');
   if (!banner) return;
 
-  banner.textContent = isCleared ? 'Correct!' : 'Incorrect';
+  banner.textContent = text || (isCleared ? 'Correct!' : 'Incorrect');
   banner.classList.remove('hidden');
-  banner.classList.toggle('result-banner--success', isCleared);
+  // restart the pop animation
+  void banner.offsetWidth;
+  banner.classList.toggle('result-banner--perfect', isPerfect);
+  banner.classList.toggle('result-banner--success', isCleared && !isPerfect);
   banner.classList.toggle('result-banner--failure', !isCleared);
 }
 
@@ -532,7 +605,7 @@ function hideResultBanner() {
 
   banner.textContent = '';
   banner.classList.add('hidden');
-  banner.classList.remove('result-banner--success', 'result-banner--failure');
+  banner.classList.remove('result-banner--success', 'result-banner--failure', 'result-banner--perfect');
 }
 
 /**
@@ -542,26 +615,21 @@ function updateOkNextButton() {
   const btn = document.getElementById('btn-ok-next');
   if (!btn) return;
   
+  btn.className = 'btn btn--primary';
   if (appState.didAnswer) {
-    if (appState.isCleared) {
-      btn.textContent = 'Next';
-      btn.className = 'px-6 py-2 bg-cyan-500 hover:bg-cyan-400 text-gray-900 font-bold rounded-lg transition-colors';
+    if (mode === 'daily') {
+      btn.textContent = daily.rounds.length >= DAILY_ROUNDS ? 'See result 🏁' : 'Next →';
+    } else if (appState.isCleared) {
+      btn.textContent = 'Next →';
     } else {
       btn.textContent = 'Retry';
-      btn.className = 'px-6 py-2 bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold rounded-lg transition-colors';
+      btn.classList.add('btn--retry');
     }
   } else {
-    btn.textContent = 'OK!';
-    btn.className = 'px-6 py-2 bg-cyan-500 hover:bg-cyan-400 text-gray-900 font-bold rounded-lg transition-colors';
+    btn.textContent = 'Check ✓';
   }
 
-  if (!hasStarted) {
-    btn.disabled = true;
-    btn.classList.add('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
-  } else {
-    btn.disabled = false;
-    btn.classList.remove('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
-  }
+  btn.disabled = !hasStarted;
 }
 
 /**
@@ -575,11 +643,7 @@ function updateHideCentButton() {
 
   const shouldEnable = hasStarted && appState.didAnswer;
   btn.disabled = !shouldEnable;
-  if (shouldEnable) {
-    btn.className = 'px-4 py-2 bg-gray-600 hover:bg-gray-500 rounded-lg transition-colors';
-  } else {
-    btn.className = 'px-4 py-2 bg-gray-700 text-gray-400 rounded-lg opacity-60 cursor-not-allowed';
-  }
+  btn.className = 'btn btn--ghost';
 }
 
 /**
@@ -740,3 +804,229 @@ window.appState = appState;
 window.audio = audio;
 window.playNoteByCent = playNoteByCent;
 window.stopNote = stopNote;
+
+// ===== Daily Challenge, progress and sharing =====
+
+function setupDailyAndProgress() {
+  const saved = progress.daily?.[daily.dateKey];
+  if (saved && Array.isArray(saved.rounds)) {
+    daily.rounds = saved.rounds.slice(0, DAILY_ROUNDS);
+  }
+
+  const params = new URLSearchParams(location.search);
+  const wantsDaily = params.has('daily');
+  const dailyDone = daily.rounds.length >= DAILY_ROUNDS;
+  mode = dailyDone && !wantsDaily ? 'practice' : 'daily';
+
+  if (progress.totalCount > 0) document.body.classList.add('is-returning');
+
+  const label = document.getElementById('daily-label');
+  if (label) label.textContent = `#${daily.number}${dailyDone ? ' ✓' : ''}`;
+
+  for (const btn of document.querySelectorAll('.segmented__btn')) {
+    btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+  }
+
+  bindClick('btn-share', async () => {
+    const result = await shareText(buildShareText(currentResult()));
+    toast(result === 'copied' ? 'Copied! Paste it in your group chat 🎶' : result === 'shared' ? 'Thanks for sharing!' : '');
+  });
+  bindClick('btn-copy', async () => {
+    toast((await copyText(buildShareText(currentResult()))) ? 'Copied to clipboard' : 'Could not copy');
+  });
+  bindClick('btn-image', async () => {
+    const result = currentResult();
+    const outcome = await shareImage(drawResultImage(result), `relative-pitch-daily-${result.number}.png`, buildShareText(result));
+    toast(outcome === 'downloaded' ? 'Image saved' : '');
+  });
+  bindClick('btn-practice-more', () => {
+    closeResultDialog();
+    switchMode('practice');
+  });
+  bindClick('btn-share-site', async () => {
+    const text = 'Free intonation trainer for string players and singers: hear Do, tune three notes by ear, get scored in cents.';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Relative Pitch Adjuster', text, url: SITE_URL }); return; } catch { /* fall through */ }
+    }
+    if (await copyText(`${text} ${SITE_URL}`)) {
+      const btn = document.getElementById('btn-share-site');
+      if (btn) btn.textContent = 'Link copied ✓';
+    }
+  });
+
+  const dialog = document.getElementById('result-dialog');
+  if (dialog) {
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeResultDialog();
+    });
+  }
+
+  applyModeUI();
+  updateProgressUI(false);
+  updateRoundDots();
+  setInterval(updateCountdown, 1000);
+}
+
+function bindClick(id, handler) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', handler);
+}
+
+async function switchMode(next) {
+  if (next === mode) {
+    if (mode === 'daily' && daily.rounds.length >= DAILY_ROUNDS) openResultDialog();
+    return;
+  }
+  mode = next;
+  combo = 0;
+  updateCombo();
+  applyModeUI();
+
+  if (mode === 'daily' && daily.rounds.length >= DAILY_ROUNDS) {
+    openResultDialog();
+    return;
+  }
+  if (hasStarted) {
+    await goToNextQuestion({ forceNew: true });
+  }
+  updateUI();
+}
+
+function applyModeUI() {
+  for (const btn of document.querySelectorAll('.segmented__btn')) {
+    const active = btn.dataset.mode === mode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  }
+  const dots = document.getElementById('round-dots');
+  if (dots) dots.classList.toggle('hidden', mode !== 'daily');
+  const label = document.getElementById('btn-start-label');
+  const sub = document.getElementById('start-sub');
+  if (label && sub) {
+    if (mode === 'daily') {
+      label.textContent = daily.rounds.length > 0 ? `Continue Daily #${daily.number}` : `Play Daily #${daily.number}`;
+      sub.textContent = `${DAILY_ROUNDS} rounds · same notes for everyone today · sound on 🔊`;
+    } else {
+      label.textContent = 'Start practice';
+      sub.textContent = 'Endless questions at your difficulty · sound on 🔊';
+    }
+  }
+  const diff = document.getElementById('difficulty-select');
+  if (diff) diff.disabled = mode === 'daily';
+  updateOkNextButton();
+}
+
+function updateRoundDots() {
+  const el = document.getElementById('round-dots');
+  if (!el) return;
+  const dots = [];
+  for (let i = 0; i < DAILY_ROUNDS; i++) {
+    const round = daily.rounds[i];
+    let cls = 'round-dot';
+    if (round) cls += ` round-dot--${gradeCents(Math.max(...round.map(Math.abs))).key}`;
+    else if (i === daily.rounds.length && hasStarted && mode === 'daily') cls += ' is-current';
+    dots.push(`<span class="${cls}"></span>`);
+  }
+  el.innerHTML = dots.join('');
+  el.setAttribute('aria-label', `Daily progress: ${daily.rounds.length} of ${DAILY_ROUNDS}`);
+}
+
+function updateCombo() {
+  const el = document.getElementById('combo');
+  if (!el) return;
+  const show = mode === 'practice' && combo >= 2;
+  el.classList.toggle('hidden', !show);
+  if (show) {
+    el.textContent = `🔥 ${combo} in a row`;
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  }
+}
+
+function updateProgressUI(animate) {
+  const streak = currentStreak(progress, todayKey);
+  const today = todayCount(progress, todayKey);
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+
+  setText('streak-count', streak);
+  setText('goal-count', Math.min(today, 99));
+  setText('stat-streak', streak);
+  setText('stat-total', progress.totalCount * 3);
+  setText('stat-best', progress.bestAvg === null ? '–' : Math.round(progress.bestAvg));
+
+  const pct = Math.min(100, Math.round((today / DAILY_GOAL) * 100));
+  const ring = document.getElementById('goal-ring');
+  if (ring) ring.setAttribute('stroke-dasharray', `${pct} 100`);
+  const bar = document.getElementById('goal-bar');
+  if (bar) bar.style.width = `${pct}%`;
+  setText('goal-text', today >= DAILY_GOAL
+    ? `Daily goal done: ${today} questions today 🎉`
+    : `Daily goal: ${today} / ${DAILY_GOAL} questions today.`);
+
+  const chip = document.getElementById('chip-streak');
+  if (chip) {
+    chip.classList.toggle('is-hot', streak >= 3);
+    if (animate) {
+      chip.classList.remove('bump');
+      void chip.offsetWidth;
+      chip.classList.add('bump');
+    }
+  }
+}
+
+function currentResult() {
+  return { number: daily.number, rounds: daily.rounds, streak: currentStreak(progress, todayKey) };
+}
+
+function openResultDialog() {
+  const dialog = document.getElementById('result-dialog');
+  if (!dialog || daily.rounds.length === 0) return;
+  const result = currentResult();
+  const avg = Math.round(average(result.rounds.flat().map(Math.abs)));
+  const rank = rankForAverage(avg);
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+  setText('result-eyebrow', `Daily #${result.number}${result.streak > 1 ? ` · 🔥 ${result.streak}-day streak` : ''}`);
+  setText('result-emoji', rank.emoji);
+  setText('result-title', rank.title);
+  setText('result-avg', avg);
+  const grid = document.getElementById('result-grid');
+  if (grid) {
+    grid.innerHTML = result.rounds
+      .map((r) => `<div>${r.map((e) => gradeCents(e).emoji).join('')}</div>`)
+      .join('');
+  }
+  const label = document.getElementById('daily-label');
+  if (label) label.textContent = `#${daily.number} ✓`;
+  toast('');
+  updateCountdown();
+  if (typeof dialog.showModal === 'function') {
+    if (!dialog.open) dialog.showModal();
+  } else {
+    dialog.setAttribute('open', '');
+  }
+}
+
+function closeResultDialog() {
+  const dialog = document.getElementById('result-dialog');
+  if (!dialog) return;
+  if (typeof dialog.close === 'function') dialog.close();
+  else dialog.removeAttribute('open');
+}
+
+function toast(text) {
+  const el = document.getElementById('share-toast');
+  if (el) el.textContent = text;
+}
+
+function updateCountdown() {
+  const el = document.getElementById('next-countdown');
+  if (!el) return;
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const secs = Math.max(0, Math.floor((midnight - now) / 1000));
+  const hh = String(Math.floor(secs / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+  const ss = String(secs % 60).padStart(2, '0');
+  el.textContent = `${hh}:${mm}:${ss}`;
+}
