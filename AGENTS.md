@@ -47,14 +47,13 @@
 
 ## 現在の進捗（2026-12-05）
 
-- 済: 競合調査、対象の決定（上記）、基本 SEO（英語化、meta / OG / JSON-LD、紹介文と FAQ、sitemap）、Vercel への移行、Web Analytics の有効化。
-- マージ待ち: PR #4（UI 刷新、Daily Challenge、結果のシェア、連続日数と 1 日の目標、og-image）。
+- 済: 競合調査、対象の決定（上記）、基本 SEO（英語化、meta / OG / JSON-LD、紹介文と FAQ、sitemap）、Vercel への移行、Web Analytics の有効化、UI 刷新と Daily Challenge・結果のシェア（PR #4）。
 - オーナー待ち: Google Search Console への登録。
 - 現状の数字: 利用者はほぼゼロ。検索結果にまだ出ない（未インデックスとみられる）。
 
 ## 今後の計画
 
-1. PR #4 をマージして本番デプロイし、Analytics で利用の変化を見る。
+1. Analytics で UI 刷新後の利用の変化を見る（起点 2026-12-05）。
 2. Search Console 登録後、インデックスと検索流入を確認する。
 3. 対象別の着地ページを 2 枚作る（violin / cello intonation、choir intonation）。狙い語ごとの流入を比べる。
 4. 反応の良い相手に絞り、有料版の申込みページだけ置いて反応を測る。
