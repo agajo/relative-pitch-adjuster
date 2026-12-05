@@ -12,13 +12,18 @@
   <title>Intonation Trainer for String Players &amp; Singers – Relative Pitch Adjuster</title>
   <meta name="description" content="Free intonation ear training for violin, cello and choir. Hear a reference Do, tune three notes by ear, and see how many cents sharp or flat you are.">
   <link rel="canonical" href="https://relative-pitch-adjuster.vercel.app/">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#0b0d17">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Relative Pitch Adjuster">
   <meta property="og:title" content="Intonation trainer for string players and singers">
   <meta property="og:description" content="Don't just name intervals. Tune them. Hear a reference Do, match three notes by ear, and see your error in cents.">
   <meta property="og:url" content="https://relative-pitch-adjuster.vercel.app/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://relative-pitch-adjuster.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Relative Pitch Adjuster: tune notes by ear and see your error in cents">
+  <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -62,107 +67,167 @@
   <!-- カスタムスタイル -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="dark bg-gray-900 text-white min-h-screen">
-  
-  <!-- ヘッダー -->
-  <header class="bg-gray-800 shadow-lg">
-    <div class="container mx-auto px-4 py-3">
-      <h1 class="text-xl font-bold text-cyan-400">Relative Pitch Adjuster</h1>
-      <p class="text-sm text-gray-400">Intonation ear training for string players and singers, scored in cents.</p>
-    </div>
-    <div class="result-banner-wrapper">
-      <div id="result-banner" class="result-banner hidden" role="status" aria-live="polite"></div>
+<body class="dark text-white min-h-screen app-body">
+
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="./" aria-label="Relative Pitch Adjuster home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="20" height="20"><path d="M4 22c3-6 5-12 8-12s4 12 8 12 5-8 8-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand__name">Relative Pitch Adjuster</span>
+      </a>
+      <div class="topbar__stats">
+        <span class="chip chip--streak" id="chip-streak" title="Day streak">🔥 <b id="streak-count">0</b></span>
+        <span class="chip chip--goal" id="chip-goal" title="Today's goal">
+          <svg class="goal-ring" viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="goal-ring__track" cx="18" cy="18" r="15"/>
+            <circle class="goal-ring__fill" id="goal-ring" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="0 100"/>
+          </svg>
+          <b id="goal-count">0</b><span class="chip__muted">/10</span>
+        </span>
+      </div>
     </div>
   </header>
-  
-  <!-- メインコンテンツ -->
-  <main class="container mx-auto px-4 py-6">
-    
-    <!-- ゲームエリア -->
-    <div id="game-area" class="flex flex-col items-center justify-center min-h-[60vh]">
-      
+
+  <main class="page">
+
+    <!-- Hero: who it's for and why -->
+    <section class="hero" id="hero">
+      <p class="eyebrow">Ear training for strings &amp; voices</p>
+      <h1 class="hero__title">Don't just name the note.<br><span class="grad-text">Tune it by ear.</span></h1>
+      <p class="hero__lead">
+        Hear a reference Do, tune three notes by ear, and see exactly how many <strong>cents</strong> sharp or flat you landed.
+        A few minutes a day for players and singers who place every pitch themselves.
+      </p>
+      <ul class="audience" aria-label="Who it's for">
+        <li class="audience__item"><span aria-hidden="true">🎻</span><span><b>String players</b><small>Violin, viola, cello, bass: no frets, every note by ear</small></span></li>
+        <li class="audience__item"><span aria-hidden="true">🎤</span><span><b>Choir &amp; a cappella</b><small>Hold your part in tune against the key</small></span></li>
+      </ul>
+      <ol class="steps" aria-label="How it works">
+        <li><span class="steps__n">1</span>Hear Do</li>
+        <li><span class="steps__n">2</span>Tune 3 notes</li>
+        <li><span class="steps__n">3</span>See your cents</li>
+      </ol>
+    </section>
+
+    <!-- Game stage -->
+    <section class="stage" id="game-area" aria-label="Trainer">
+      <div class="stage__top">
+        <div class="segmented" role="tablist" aria-label="Mode">
+          <button class="segmented__btn is-active" role="tab" id="mode-daily" data-mode="daily" aria-selected="true">📅 Daily <span id="daily-label">#1</span></button>
+          <button class="segmented__btn" role="tab" id="mode-practice" data-mode="practice" aria-selected="false">🎯 Practice</button>
+        </div>
+        <div class="stage__meta">
+          <div class="round-dots" id="round-dots" aria-label="Daily progress"></div>
+          <div class="combo hidden" id="combo" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="result-banner-wrapper">
+        <div id="result-banner" class="result-banner hidden" role="status" aria-live="polite"></div>
+      </div>
+
       <!-- 音符表示エリア -->
-      <div id="notes-container" class="flex gap-2 sm:gap-4 mb-6 justify-center">
+      <div id="notes-container" class="notes-row">
         <!-- QuestionNote コンポーネントが JS から挿入される -->
       </div>
-      
+
+      <p class="stage__hint" id="stage-hint">Tap the right-hand <b>Do</b> to hear it, then drag each wheel until the note sounds right.</p>
+
       <!-- ボタンエリア -->
-      <div class="flex gap-4 mt-6">
-        <button id="btn-hide-cent" 
-                class="px-4 py-2 bg-gray-600 hover:bg-gray-500 rounded-lg transition-colors">
-          Hide Cent
-        </button>
-        <button id="btn-ok-next" 
-                class="px-6 py-2 bg-cyan-500 hover:bg-cyan-400 text-gray-900 font-bold rounded-lg transition-colors">
-          OK!
-        </button>
+      <div class="stage__actions">
+        <button id="btn-hide-cent" class="btn btn--ghost">Hide Cent</button>
+        <button id="btn-ok-next" class="btn btn--primary">OK!</button>
       </div>
-      
+
+      <!-- Start -->
+      <div class="start-overlay" id="start-overlay">
+        <button id="btn-start" class="btn btn--start" title="Start the session and enable audio">
+          <span class="btn--start__icon" aria-hidden="true">▶</span>
+          <span id="btn-start-label">Play today's challenge</span>
+        </button>
+        <p class="start-overlay__sub" id="start-sub">5 rounds · same notes for everyone today · sound on 🔊</p>
+      </div>
+
       <!-- Audio インジケーター -->
-      <div class="audio-status mt-4" aria-live="polite">
-        <span class="audio-status__label">Audio</span>
+      <div class="audio-status" aria-live="polite">
         <span id="audio-indicator" class="audio-indicator" title="Audio idle"></span>
+        <span class="audio-status__label">Audio</span>
+      </div>
+    </section>
+
+    <!-- Stats & settings -->
+    <section class="panels">
+      <div class="panel" id="stats-panel">
+        <h2 class="panel__title">Your progress</h2>
+        <div class="stats">
+          <div class="stat"><span class="stat__value" id="stat-streak">0</span><span class="stat__label">day streak 🔥</span></div>
+          <div class="stat"><span class="stat__value" id="stat-total">0</span><span class="stat__label">notes tuned</span></div>
+          <div class="stat"><span class="stat__value" id="stat-best">–</span><span class="stat__label">best avg (¢)</span></div>
+        </div>
+        <div class="goal-bar" aria-hidden="true"><div class="goal-bar__fill" id="goal-bar"></div></div>
+        <p class="panel__note" id="goal-text">Daily goal: tune 10 questions.</p>
       </div>
 
-      <!-- Start ボタン -->
-      <div class="flex justify-center mt-3">
-        <button id="btn-start"
-                class="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-gray-900 font-bold rounded-lg transition-colors"
-                title="Start the session and enable audio">
-          Start
-        </button>
-      </div>
-
-    </div>
-    
-    <!-- 下部パネル (Phase 5 で実装) -->
-    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-      
-      <!-- Last Differences -->
-      <div id="last-differences" class="bg-gray-800 rounded-lg p-4">
-        <h2 class="text-lg font-semibold mb-3 text-gray-300">Your Last Gap</h2>
+      <div class="panel" id="last-differences">
+        <h2 class="panel__title">Your last gap</h2>
         <div id="differences-list" class="text-sm text-gray-400">
           <!-- 履歴が表示される -->
           <p class="text-gray-500 italic">No history yet</p>
         </div>
       </div>
-      
-      <!-- 難易度セレクタ -->
-      <div id="difficulty-selector" class="bg-gray-800 rounded-lg p-4">
-        <h2 class="text-lg font-semibold mb-3 text-gray-300">Difficulty</h2>
-        <select id="difficulty-select" 
-                class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white">
+
+      <div class="panel" id="difficulty-selector">
+        <h2 class="panel__title">Practice difficulty</h2>
+        <select id="difficulty-select" class="field">
           <option value="0">No Check</option>
           <option value="1" selected>Easy (±50 cents)</option>
           <option value="2">Normal (±30 cents)</option>
           <option value="3">Hard (±10 cents)</option>
           <option value="4">Very Hard (±5 cents)</option>
         </select>
+        <p class="panel__note">Daily Challenge is scored by average cents instead.</p>
       </div>
-      
-    </div>
 
-    <section id="timbre-selector" class="mt-6 bg-gray-800 rounded-lg p-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-        <h2 class="text-lg font-semibold text-yellow-400">🎵 Timbre Selector</h2>
+      <div class="panel" id="timbre-selector">
+        <h2 class="panel__title">Timbre</h2>
+        <div class="field-row">
+          <select id="timbre-select" class="field">
+            <!-- JavaScript から動的に生成 -->
+          </select>
+          <button id="btn-test-timbre" class="btn btn--ghost btn--sm">Test</button>
+        </div>
+        <p class="panel__note">Applies immediately. "Test" plays for 1.5 seconds.</p>
       </div>
-      <div class="flex flex-col sm:flex-row gap-3">
-        <select id="timbre-select" 
-                class="flex-1 bg-gray-700 border border-yellow-600 rounded-lg px-3 py-2 text-white">
-          <!-- JavaScript から動的に生成 -->
-        </select>
-        <button id="btn-test-timbre"
-                class="px-4 py-2 bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-bold rounded-lg transition-colors">
-          Test Sound
-        </button>
-      </div>
-      <p class="mt-2 text-xs text-gray-400">
-        Selecting an option applies the timbre immediately. "Test Sound" plays for 1.5 seconds.
-      </p>
     </section>
 
+    <!-- Daily result dialog -->
+    <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title">
+      <div class="result-card" id="result-card">
+        <p class="result-card__eyebrow" id="result-eyebrow">Daily #1</p>
+        <div class="result-card__emoji" id="result-emoji">🏆</div>
+        <h2 class="result-card__title" id="result-title">Golden Ear</h2>
+        <p class="result-card__avg"><b id="result-avg">0</b>¢ average error</p>
+        <div class="result-card__grid" id="result-grid"></div>
+        <p class="result-card__legend">🟩 ≤5¢ · 🟨 ≤15¢ · 🟧 ≤30¢ · 🟥 more</p>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn--primary btn--wide" id="btn-share">Share result</button>
+        <div class="result-actions__row">
+          <button class="btn btn--ghost btn--sm" id="btn-copy">Copy text</button>
+          <button class="btn btn--ghost btn--sm" id="btn-image">Save image</button>
+        </div>
+        <p class="result-actions__toast" id="share-toast" aria-live="polite"></p>
+        <p class="result-actions__next">Next challenge in <b id="next-countdown">--:--:--</b></p>
+        <button class="btn btn--link" id="btn-practice-more">Keep practicing →</button>
+      </div>
+    </dialog>
     <!-- About (static, crawlable text) -->
-    <section id="about" class="mt-10 bg-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-3">
+    <section id="about" class="panel prose-panel text-sm text-gray-300 space-y-3">
       <h2 class="text-lg font-semibold text-gray-200">Tune it, don't just name it</h2>
       <p>Most ear training apps play an interval and ask you to pick its name. Relative Pitch Adjuster works the other way around: you hear a reference Do, then turn a wheel to tune three notes until they sound right. The app shows how many cents each note is off, so you train the precise pitch sense that singing and playing in tune depend on.</p>
       <h3 class="font-semibold text-gray-200">Who it helps</h3>
@@ -177,7 +242,7 @@
     </section>
 
     <!-- How to Play -->
-    <section id="how-to-play" class="mt-10 bg-gray-800 rounded-lg p-4">
+    <section id="how-to-play" class="panel prose-panel">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
         <h2 id="howto-title" class="text-lg font-semibold text-gray-300">How to Play</h2>
         <div class="flex items-center gap-2">
@@ -240,10 +305,9 @@
   </main>
   
   <!-- フッター -->
-  <footer class="bg-gray-800 mt-auto py-4">
-    <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
-      <p>Relative Pitch Adjuster - Web Version</p>
-    </div>
+  <footer class="footer">
+    <p>Relative Pitch Adjuster · free intonation trainer for string players and singers</p>
+    <p><button class="btn btn--link" id="btn-share-site">Share with your section or choir →</button></p>
   </footer>
   
   <!-- Vercel Web Analytics -->
