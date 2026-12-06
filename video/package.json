@@ -1,0 +1,18 @@
+{
+  "name": "rpa-promo-video",
+  "private": true,
+  "description": "Short promo video for Relative Pitch Adjuster, rendered with Remotion",
+  "scripts": {
+    "audio": "python3 make_audio.py",
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts Promo out/promo.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "typescript": "^7.0.2"
+  }
+}

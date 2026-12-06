@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "durationSec": 17,
+  "doHz": 261.63,
+  "doNote": { "start": 2.9, "end": 4.7 },
+  "miNote": { "start": 5.4, "end": 10.2 },
+  "miCents": [[5.4, -42], [6.1, -42], [7.0, 19], [7.6, 19], [8.3, -7], [8.7, -7], [9.2, 2], [10.2, 2]],
+  "outro": [
+    { "start": 13.7, "end": 15.6, "semitones": 0 },
+    { "start": 14.0, "end": 15.6, "semitones": 4 },
+    { "start": 14.3, "end": 15.6, "semitones": 7 }
+  ]
+}

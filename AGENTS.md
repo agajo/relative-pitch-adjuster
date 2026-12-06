@@ -41,6 +41,7 @@
 - デプロイ: Vercel の Git 連携は無い。master にマージしたら、Vercel の `create_deployment` に gitSource（github / `agajo` / `relative-pitch-adjuster` / ref `master` / マージコミットの sha）を渡して本番デプロイする。
 - 計測: Vercel Web Analytics（2026-12-05 開始）。数字は `aggregate_pageviews` で読む。
 - テスト: `cd docs && node --test`。
+- 紹介動画: `video/`（Remotion。配信しない）。作り方は `video/README.md`。音は `make_audio.py` で生成し、画と同じ `src/timeline.json` を使う。
 - ローカル確認: `cd docs && python3 -m http.server 4173`。CDN が使えない環境では Tailwind を npm で生成し差し替えて確認する。
 - 承認: PR 作成・ブランチ・調査は確認なしで進めてよい。マージ、本番公開、外部への送信、削除、課金の開始はオーナー（GitHub `agajo`）の明示の承認を待つ。
 - 報告は日本語で、結論から。判断を求めるときは選択肢と推奨を 1 つ添える。
@@ -48,6 +49,7 @@
 ## 現在の進捗（2026-12-05）
 
 - 済: 競合調査、対象の決定（上記）、基本 SEO（英語化、meta / OG / JSON-LD、紹介文と FAQ、sitemap）、Vercel への移行、Web Analytics の有効化、UI 刷新と Daily Challenge・結果のシェア（PR #4）。
+- 進行中: 紹介用ショート動画（YouTube Shorts / TikTok、2026-12-06 着手）。Reddit での紹介は別スレッド。
 - オーナー待ち: Google Search Console への登録。
 - 現状の数字: 利用者はほぼゼロ。検索結果にまだ出ない（未インデックスとみられる）。
 
