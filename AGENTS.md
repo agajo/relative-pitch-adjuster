@@ -48,11 +48,12 @@
 ## 現在の進捗（2026-12-05）
 
 - 済: 競合調査、対象の決定（上記）、基本 SEO（英語化、meta / OG / JSON-LD、紹介文と FAQ、sitemap）、Vercel への移行、Web Analytics の有効化、UI 刷新と Daily Challenge・結果のシェア（PR #4）。
-- オーナー待ち: Google Search Console への登録。
+- オーナー待ち: Google Search Console への登録（URL プレフィックス + HTML タグ。タグを受け取ったら index.html に入れる）。Reddit への投稿（文案は用意済み。オーナーが自分のアカウントで投稿する）。
 - 現状の数字: 利用者はほぼゼロ。検索結果にまだ出ない（未インデックスとみられる）。
 
 ## 今後の計画
 
+0. 集客（2026-12-06 開始）: Reddit に 1 か所ずつ 2 日以上あけて投稿する（r/eartraining → r/violinist → r/choir）。reddit.com からの流入を Analytics で見て、2 回目の投稿先（r/Cello、r/singing、r/acappella、r/musictheory）を決める。Reddit はエージェントのブラウザ操作（Chrome・内蔵ブラウザとも）で開けないので、ルール確認と投稿はオーナーが行う。紹介用ショート動画（YouTube・TikTok）は別の作業で進める。
 1. Analytics で UI 刷新後の利用の変化を見る（起点 2026-12-05）。
 2. Search Console 登録後、インデックスと検索流入を確認する。
 3. 対象別の着地ページを 2 枚作る（violin / cello intonation、choir intonation）。狙い語ごとの流入を比べる。
