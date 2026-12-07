@@ -32,8 +32,8 @@ def tone(start, end, freq_fn, gain=0.18):
         f = freq_fn(t)
         phase += 2 * math.pi * f / SR
         a = min(1.0, (t - start) / 0.04) * min(1.0, (end - t) / 0.25)
-        vib = 1 + 0.002 * math.sin(2 * math.pi * 5.2 * t) * min(1.0, max(0.0, (t - start - 0.4) / 0.6))
-        v = sum(h * math.sin((k + 1) * phase * vib) for k, h in enumerate(HARM))
+        # No vibrato: the pitch must stay perfectly steady except when the wheel moves it.
+        v = sum(h * math.sin((k + 1) * phase) for k, h in enumerate(HARM))
         buf[i] += gain * a * v
 
 
