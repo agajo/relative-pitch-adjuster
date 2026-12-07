@@ -39,12 +39,12 @@ def tone(start, end, freq_fn, gain=0.18, release=0.25):
 
 do = T["doHz"]
 mi = do * 2 ** (4 / 12)
-# Do and Mi hold until the next sound begins, then hand over with a short crossfade.
+# Do hands over to Mi with a short crossfade; Mi and the chord fade out gently.
 tone(T["doNote"]["start"], T["doNote"]["end"], lambda t: do, release=0.05)
-tone(T["miNote"]["start"], T["miNote"]["end"], lambda t: mi * 2 ** (cents_at(t, T["miCents"]) / 1200), release=0.05)
+tone(T["miNote"]["start"], T["miNote"]["end"], lambda t: mi * 2 ** (cents_at(t, T["miCents"]) / 1200), release=0.5)
 for n in T["outro"]:
     f = do * 2 ** (n["semitones"] / 12)
-    tone(n["start"], n["end"], lambda t, f=f: f, gain=0.12, release=0.6)
+    tone(n["start"], n["end"], lambda t, f=f: f, gain=0.12, release=0.9)
 
 peak = max(abs(x) for x in buf) or 1
 with wave.open(str(HERE / "public/audio.wav"), "w") as w:
