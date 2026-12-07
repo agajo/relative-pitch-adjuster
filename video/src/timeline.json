@@ -4,11 +4,11 @@
   "doHz": 261.63,
   "doNote": {
     "start": 2.9,
-    "end": 4.7
+    "end": 5.45
   },
   "miNote": {
     "start": 5.4,
-    "end": 10.2
+    "end": 13.75
   },
   "miCents": [
     [
@@ -47,17 +47,17 @@
   "outro": [
     {
       "start": 13.7,
-      "end": 15.6,
+      "end": 16.9,
       "semitones": 0
     },
     {
       "start": 14.0,
-      "end": 15.6,
+      "end": 16.9,
       "semitones": 4
     },
     {
       "start": 14.3,
-      "end": 15.6,
+      "end": 16.9,
       "semitones": 7
     }
   ]

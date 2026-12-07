@@ -24,14 +24,14 @@ def cents_at(t, keys):
     return keys[-1][1]
 
 
-def tone(start, end, freq_fn, gain=0.18):
+def tone(start, end, freq_fn, gain=0.18, release=0.25):
     phase = 0.0
     s0, s1 = int(start * SR), int(end * SR)
     for i in range(s0, min(s1, N)):
         t = i / SR
         f = freq_fn(t)
         phase += 2 * math.pi * f / SR
-        a = min(1.0, (t - start) / 0.04) * min(1.0, (end - t) / 0.25)
+        a = min(1.0, (t - start) / 0.04) * min(1.0, (end - t) / release)
         # No vibrato: the pitch must stay perfectly steady except when the wheel moves it.
         v = sum(h * math.sin((k + 1) * phase) for k, h in enumerate(HARM))
         buf[i] += gain * a * v
@@ -39,11 +39,12 @@ def tone(start, end, freq_fn, gain=0.18):
 
 do = T["doHz"]
 mi = do * 2 ** (4 / 12)
-tone(T["doNote"]["start"], T["doNote"]["end"], lambda t: do)
-tone(T["miNote"]["start"], T["miNote"]["end"], lambda t: mi * 2 ** (cents_at(t, T["miCents"]) / 1200))
+# Do and Mi hold until the next sound begins, then hand over with a short crossfade.
+tone(T["doNote"]["start"], T["doNote"]["end"], lambda t: do, release=0.05)
+tone(T["miNote"]["start"], T["miNote"]["end"], lambda t: mi * 2 ** (cents_at(t, T["miCents"]) / 1200), release=0.05)
 for n in T["outro"]:
     f = do * 2 ** (n["semitones"] / 12)
-    tone(n["start"], n["end"], lambda t, f=f: f, gain=0.12)
+    tone(n["start"], n["end"], lambda t, f=f: f, gain=0.12, release=0.6)
 
 peak = max(abs(x) for x in buf) or 1
 with wave.open(str(HERE / "public/audio.wav"), "w") as w:
