@@ -49,7 +49,7 @@
 ## 現在の進捗（2026-12-05）
 
 - 済: 競合調査、対象の決定（上記）、基本 SEO（英語化、meta / OG / JSON-LD、紹介文と FAQ、sitemap）、Vercel への移行、Web Analytics の有効化、UI 刷新と Daily Challenge・結果のシェア（PR #4）。
-- 進行中: 紹介用ショート動画（YouTube Shorts / TikTok、2026-12-06 着手）。Reddit での紹介は別スレッド。
+- 紹介用ショート動画を 2026-12-08 に YouTube Shorts と TikTok へ投稿（`video/`）。音にはビブラートやデチューンなど高さの揺れを一切入れない（訓練の目的と矛盾するため）。
 - オーナー待ち: Google Search Console への登録。
 - 現状の数字: 利用者はほぼゼロ。検索結果にまだ出ない（未インデックスとみられる）。
 
