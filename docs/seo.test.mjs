@@ -47,3 +47,7 @@ test('hero says who it is for before the trainer', () => {
   assert.match(html.slice(hero, stage), /String players/);
   assert.match(html.slice(hero, stage), /Choir &amp; a cappella/);
 });
+
+test('Google Search Console verification tag is present', () => {
+  assert.match(html, /<meta name="google-site-verification" content="ddz0jWJvWSFMm7NBi5I1TvVRWJcGpM3I57tBrHMkIIQ" \/>/);
+});
