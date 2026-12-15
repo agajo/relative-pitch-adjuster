@@ -3,4 +3,10 @@
   <url>
     <loc>https://relative-pitch-adjuster.vercel.app/</loc>
   </url>
+  <url>
+    <loc>https://relative-pitch-adjuster.vercel.app/violin-intonation-trainer/</loc>
+  </url>
+  <url>
+    <loc>https://relative-pitch-adjuster.vercel.app/choir-intonation-trainer/</loc>
+  </url>
 </urlset>
